@@ -35,13 +35,18 @@ export default function ArticleForm({
 				await onSubmit?.(values);
 			})}
 		>
+			<p><span className={styles.required}>*</span> は必須項目です。</p>
 			<label className={styles.field}>
-				メモタイトル
-				<input type="text" maxLength={255} {...register("article_title")} />
+				<span>
+					メモタイトル <span className={styles.required} aria-hidden="true">*</span>
+				</span>
+				<input type="text" required maxLength={255} {...register("article_title")} />
 			</label>
 			<label className={styles.field}>
-				本文
-				<textarea rows={10} {...register("article_content")} />
+				<span>
+					本文 <span className={styles.required} aria-hidden="true">*</span>
+				</span>
+				<textarea rows={10} required {...register("article_content")} />
 			</label>
 			<button type="submit" disabled={isSubmitting}>{submitLabel}</button>
 		</form>

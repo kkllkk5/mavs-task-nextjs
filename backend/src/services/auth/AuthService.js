@@ -30,6 +30,22 @@ class AuthService {
   }
 
   /**
+   * Authorizationヘッダー（Bearer <token>形式）からtokenを取り出す
+   * @param {string | undefined} authorization
+   * @returns {string} token本体
+   * @throws {Error} ヘッダーが存在しない、または形式が不正な場合
+   */
+  extractTokenFromHeader(authorization) {
+    const match = typeof authorization === 'string'
+      ? authorization.match(/^Bearer +(\S+)$/i)
+      : null;
+    if (!match) {
+      throw new Error('Invalid Authorization header');
+    }
+    return match[1];
+  }
+
+  /**
    * jwtトークンチェック
    * @param params
    */

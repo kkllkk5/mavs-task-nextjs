@@ -9,7 +9,7 @@ const authService = new AuthService();
  */
 const authenticate = function authenticate(req, res, next) {
   try {
-    const token = req.headers.authorization;
+    const token = authService.extractTokenFromHeader(req.headers.authorization);
     const decoded = authService.checkToken(token);
     req.jwtPayload = decoded;
     next();

@@ -1,6 +1,7 @@
 import ArticleService from '../../services/articles/ArticleService.js';
 import UserService from '../../services/users/UserService.js';
 import AuthService from '../../services/auth/AuthService.js';
+import { isValidString } from '../../services/ValidationsService.js';
 import express from 'express';
 
 const router = express.Router();
@@ -27,11 +28,18 @@ router.post('/createArticle', async (req, res, next) => {
 
   try {
     // リクエストパラメーター
-    const { article_title, article_content } = req.body;
+    const { article_title, article_content } = req.body ?? {};
 
     // バリデーションチェック
-    if (!article_title || !article_content) {
-      return res.status(400).json({ error: 'Invalid request body' });
+    if (!isValidString(article_title) || !isValidString(article_content)) {
+      return res.status(400).json({
+        error: 'タイトルと本文を入力してください。',
+      });
+    }
+    if (article_title.length > 255) {
+      return res.status(400).json({
+        error: 'タイトルは255文字以内で入力してください。',
+      });
     }
 
     // JWTのメールアドレスから、投稿者のDB上のIDを取得する

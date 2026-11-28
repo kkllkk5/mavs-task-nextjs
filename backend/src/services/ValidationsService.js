@@ -19,3 +19,19 @@ export function isEmpty(value) {
 export function isTypeArray(value) {
   return Array.isArray(value);
 }
+
+/**
+ * 空白以外の文字を含む文字列か判定する
+ * 入力値自体は変更しない
+ * @param {unknown} value 入力値
+ * @returns {boolean} 条件を満たす場合はtrue
+ */
+export function isValidString(value) {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  if (isEmpty(value.trim())) {
+    return false;
+  }
+  return true;
+}

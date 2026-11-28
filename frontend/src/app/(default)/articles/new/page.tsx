@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import ArticleForm, { type ArticleFormValues } from "@/app/components/ArticleForm";
 import { useLoginData } from "@/app/hooks/useLoginData";
+import { createArticle } from "@/api/articles";
 
 export default function NewArticle() {
 	const { loginData } = useLoginData();
@@ -28,28 +29,12 @@ export default function NewArticle() {
 		}
 
 		try {
-			const response = await fetch(
-				`${process.env.NEXT_PUBLIC_API_BASE_URL}/articles/createArticle`,
-				{
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-						Authorization: `Bearer ${loginData.token}`,
-					},
-					body: JSON.stringify(values),
-				},
-			);
-
-			if (!response.ok) {
-				setError(response.status === 401
-					? "認証に失敗しました。再度ログインしてください。"
-					: "メモの作成に失敗しました。もう一度お試しください。");
-				return;
-			}
-
+			await createArticle(values, loginData.token);
 			setIsCreated(true);
-		} catch {
-			setError("通信に失敗しました。接続を確認してください。");
+		} catch (error) {
+			setError(error instanceof Error
+				? error.message
+				: "メモの作成に失敗しました。もう一度お試しください。");
 		}
 	};
 

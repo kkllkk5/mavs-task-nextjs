@@ -20,11 +20,15 @@ class ArticleService {
 
   /**
    * 記事一覧取得
-   * @param user_id
-   * @return ランダム値
+   * @param user_id 認証済みユーザーのDB上のID
+   * @return ユーザーが作成した記事の一覧（該当なしの場合は空配列）
    */
-  getArticleList(user_id) {
-    return [{}];
+  async getArticleList(user_id) {
+    return await db.Articles.findAll({
+      where: {
+        author_id: user_id,
+      },
+    });
   }
   /**
    * 記事情報取得

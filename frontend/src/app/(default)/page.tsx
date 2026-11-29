@@ -3,6 +3,7 @@
 import { useLoginData } from "@/app/hooks/useLoginData";
 import { useRouter } from "next/navigation";
 import { useArticles } from "@/app/hooks/useArticles";
+import { useArticleEdit } from "@/app/contexts/articleEdit";
 import type { Article } from "@/api/articles";
 import styles from "./page.module.css";
 
@@ -11,14 +12,23 @@ type ArticleItemProps = {
 	isDeleting: boolean;
 	error: string;
 	onDelete: (articleId: number) => Promise<void>;
+	onEdit: (article: Article) => void;
 };
 
-function ArticleItem({ article, isDeleting, error, onDelete }: ArticleItemProps) {
+function ArticleItem({ article, isDeleting, error, onDelete, onEdit }: ArticleItemProps) {
 	return (
 		<li className={styles.memo}>
 			<article>
 				<h3>{article.title}</h3>
 				<p className={styles.content}>{article.content}</p>
+				<button
+					type="button"
+					className={styles.editButton}
+					disabled={isDeleting}
+					onClick={() => onEdit(article)}
+				>
+					編集
+				</button>
 				<button
 					type="button"
 					className={styles.deleteButton}
@@ -35,6 +45,13 @@ function ArticleItem({ article, isDeleting, error, onDelete }: ArticleItemProps)
 
 function ArticleList({ token }: { token: string }) {
 	const { articles, isLoading, error, deletions, handleDelete } = useArticles(token);
+	const { setSelectedArticle } = useArticleEdit();
+	const router = useRouter();
+
+	const handleEdit = (article: Article) => {
+		setSelectedArticle(article);
+		router.push(`/articles/${article.id}/edit`);
+	};
 
 	if (isLoading) return <p role="status">メモを読み込み中です。</p>;
 	if (error) return <p role="alert">{error}</p>;
@@ -49,6 +66,7 @@ function ArticleList({ token }: { token: string }) {
 					isDeleting={deletions[article.id]?.isDeleting ?? false}
 					error={deletions[article.id]?.error ?? ""}
 					onDelete={handleDelete}
+					onEdit={handleEdit}
 				/>
 			))}
 		</ul>

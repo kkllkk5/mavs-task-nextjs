@@ -19,6 +19,28 @@ class ArticleService {
   }
 
   /**
+   * 指定したメモを更新する
+   * @param user_id 認証済みユーザーのDB上のID
+   * @param article_id 更新するメモのID
+   * @param article_title タイトル
+   * @param article_content 本文
+   * @return 更新件数（存在しない、または他ユーザーのメモの場合は0）
+   */
+  async updateArticle(user_id, article_id, article_title, article_content) {
+    const [updatedCount] = await db.Articles.update({
+      title: article_title,
+      content: article_content,
+    }, {
+      where: {
+        id: article_id,
+        author_id: user_id,
+      },
+    });
+
+    return updatedCount;
+  }
+
+  /**
    * 記事一覧取得
    * @param user_id 認証済みユーザーのDB上のID
    * @return ユーザーが作成した記事の一覧（該当なしの場合は空配列）

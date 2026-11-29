@@ -18,11 +18,6 @@ export async function getArticleList(token: string, signal?: AbortSignal): Promi
 	return response.json();
 }
 
-export type CreateArticleRequest = {
-	article_title: string;
-	article_content: string;
-};
-
 export async function deleteArticle(articleId: number, token: string): Promise<void> {
 	await apiRequest(`/articles/deleteArticle/${articleId}`, {
 		method: "DELETE",
@@ -31,11 +26,30 @@ export async function deleteArticle(articleId: number, token: string): Promise<v
 	});
 }
 
+export type CreateArticleRequest = {
+	article_title: string;
+	article_content: string;
+};
+
 export function createArticle(values: CreateArticleRequest, token: string): Promise<Response> {
 	return apiRequest("/articles/createArticle", {
 		method: "POST",
 		token,
 		body: JSON.stringify(values),
 		errorMessage: "メモの作成に失敗しました。もう一度お試しください。",
+	});
+}
+
+export type UpdateArticleRequest = {
+	article_title: string;
+	article_content: string;
+};
+
+export async function updateArticle(articleId: number, values: UpdateArticleRequest, token: string): Promise<void> {
+	await apiRequest(`/articles/updateArticle/${articleId}`, {
+		method: "POST",
+		token,
+		body: JSON.stringify(values),
+		errorMessage: "メモの更新に失敗しました。もう一度お試しください。",
 	});
 }

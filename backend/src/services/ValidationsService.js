@@ -1,3 +1,7 @@
+// articles.idのSERIAL自動採番範囲に合わせる。
+const ARTICLE_ID_MIN = 1;
+const ARTICLE_ID_MAX = 2147483647;
+
 // 空文字判定
 export function isEmpty(value) {
   if (value === null) {
@@ -34,4 +38,18 @@ export function isValidString(value) {
     return false;
   }
   return true;
+}
+
+/**
+ * URLパラメーターのメモIDが有効な整数文字列か判定する。
+ */
+export function isValidArticleId(value) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) {
+    return false;
+  }
+
+  const articleId = Number(value);
+  return Number.isInteger(articleId)
+    && ARTICLE_ID_MIN <= articleId
+    && articleId <= ARTICLE_ID_MAX;
 }

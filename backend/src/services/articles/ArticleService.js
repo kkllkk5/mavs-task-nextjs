@@ -31,6 +31,21 @@ class ArticleService {
     });
   }
   /**
+   * 指定したメモを削除する
+   * @param user_id 認証済みユーザーのDB上のID
+   * @param article_id 削除するメモのID
+   * @return 削除件数（存在しない、または他ユーザーのメモの場合は0）
+   */
+  async deleteArticle(user_id, article_id) {
+    return await db.Articles.destroy({
+      where: {
+        id: article_id,
+        author_id: user_id,
+      },
+    });
+  }
+
+  /**
    * 記事情報取得
    * @param user_id
    * @return ランダム値

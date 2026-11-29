@@ -23,6 +23,14 @@ export type CreateArticleRequest = {
 	article_content: string;
 };
 
+export async function deleteArticle(articleId: number, token: string): Promise<void> {
+	await apiRequest(`/articles/deleteArticle/${articleId}`, {
+		method: "DELETE",
+		token,
+		errorMessage: "メモの削除に失敗しました。もう一度お試しください。",
+	});
+}
+
 export function createArticle(values: CreateArticleRequest, token: string): Promise<Response> {
 	return apiRequest("/articles/createArticle", {
 		method: "POST",

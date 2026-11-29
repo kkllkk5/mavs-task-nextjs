@@ -11,7 +11,7 @@ type ArticleEditContextValue = {
 
 const ArticleEditContext = createContext<ArticleEditContextValue | undefined>(undefined);
 
-// API接続まで、一覧で選んだメモを編集画面に引き継ぐ。
+// 一覧で選んだメモを編集画面に引き継ぐ。
 export function ArticleEditProvider({ children }: { children: ReactNode }) {
 	const { loginData } = useLoginData();
 	const [session, setSession] = useState<{ article: Article; token: string }>();

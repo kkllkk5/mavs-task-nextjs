@@ -1,31 +1,34 @@
 import ArticleService from '../../services/articles/ArticleService.js';
-import UserService from '../../services/users/UserService.js';
-import AuthService from '../../services/auth/AuthService.js';
+import authenticate from '../../middleware/authenticate.js';
 import { isValidString } from '../../services/ValidationsService.js';
 import express from 'express';
 
 const router = express.Router();
 const articleService = new ArticleService();
-const userService = new UserService();
-const authService = new AuthService();
+
+/**
+ * ログイン中のユーザーのメモ一覧取得
+ */
+router.get('/getArticleList', authenticate, async (req, res) => {
+  try {
+    const articles = await articleService.getArticleList(req.user.id);
+
+    return res.status(200).json(articles.map((article) => ({
+      id: article.id,
+      title: article.title,
+      content: article.content,
+      author_id: article.author_id,
+    })));
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({});
+  }
+});
 
 /**
  * メモ新規登録
  */
-router.post('/createArticle', async (req, res, next) => {
-  let email;
-  try {
-    const token = authService.extractTokenFromHeader(req.headers.authorization);
-    // checkTokenが署名と有効期限を検証し、JWTの内容を返す
-    const payload = authService.checkToken(token);
-    email = payload.email;
-    if (typeof email !== 'string' || !email.trim()) {
-      return res.status(401).json({ error: 'Invalid token payload' });
-    }
-  } catch (error) {
-    return res.status(401).json({ message: 'Not authenticated' });
-  }
-
+router.post('/createArticle', authenticate, async (req, res) => {
   try {
     // リクエストパラメーター
     const { article_title, article_content } = req.body ?? {};
@@ -42,13 +45,7 @@ router.post('/createArticle', async (req, res, next) => {
       });
     }
 
-    // JWTのメールアドレスから、投稿者のDB上のIDを取得する
-    const [user] = await userService.searchUser(undefined, undefined, email);
-    if (!user) {
-      return res.status(401).json({ error: 'User not found' });
-    }
-
-    const article = await articleService.createArticle(user.id, article_title, article_content);
+    const article = await articleService.createArticle(req.user.id, article_title, article_content);
 
     return res.status(201).json({
       id: article.id,

@@ -1,5 +1,23 @@
 import { apiRequest } from "./apiClient";
 
+export type Article = {
+	id: number;
+	title: string;
+	content: string;
+	author_id: number;
+};
+
+export async function getArticleList(token: string, signal?: AbortSignal): Promise<Article[]> {
+	const response = await apiRequest("/articles/getArticleList", {
+		method: "GET",
+		token,
+		signal,
+		cache: "no-store",
+		errorMessage: "メモ一覧の取得に失敗しました。",
+	});
+	return response.json();
+}
+
 export type CreateArticleRequest = {
 	article_title: string;
 	article_content: string;

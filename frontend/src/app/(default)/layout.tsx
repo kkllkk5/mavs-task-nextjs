@@ -1,5 +1,6 @@
 import Header from "../components/Header";
 import { LoginProvider } from "../contexts/login";
+import { ArticleEditProvider } from "../contexts/articleEdit";
 
 export default function DefaultLayout({
 	children,
@@ -8,8 +9,10 @@ export default function DefaultLayout({
 }>) {
 	return (
 		<LoginProvider>
-			<Header />
-			{children}
+			<ArticleEditProvider>
+				<Header />
+				{children}
+			</ArticleEditProvider>
 		</LoginProvider>
 	);
 }

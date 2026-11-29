@@ -21,11 +21,9 @@ export function ArticleEditProvider({ children }: { children: ReactNode }) {
 	};
 
 	// ログインユーザーが切り替わった場合は、前のユーザーのメモを表示しない。
-	let selectedArticle: Article | undefined;
+	let selectedArticle = session?.article;
 	if (session?.token !== loginData?.token) {
 		selectedArticle = undefined;
-	} else {
-		selectedArticle = session?.article;
 	}
 
 	return (

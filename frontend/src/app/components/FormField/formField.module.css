@@ -1,0 +1,22 @@
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.field input {
+	width: 100%;
+	min-width: 0;
+	padding: 8px;
+	font: inherit;
+}
+
+.note {
+	font-size: 0.875rem;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+
+.required {
+	color: #c00;
+}

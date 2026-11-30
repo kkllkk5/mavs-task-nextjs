@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import ArticleForm, { type ArticleFormValues } from "@/app/components/ArticleForm";
+import ArticleHistory from "@/app/components/ArticleHistory";
 import { updateArticle, type Article } from "@/api/articles";
 import { useArticleEdit } from "@/app/contexts/articleEdit";
 import { useLoginData } from "@/app/hooks/useLoginData";
+import styles from "./page.module.css";
 
 function ArticleEditor({ article, token }: { article: Article; token: string }) {
 	const { setSelectedArticle } = useArticleEdit();
@@ -30,11 +32,18 @@ function ArticleEditor({ article, token }: { article: Article; token: string }) 
 			{isUpdated ? (
 				<p>メモを更新しました。</p>
 			) : (
-				<ArticleForm
-					initialValues={{ article_title: article.title, article_content: article.content }}
-					onSubmit={handleUpdate}
-					submitLabel="更新"
-				/>
+				<div className={styles.editor}>
+					<div className={styles.formPanel}>
+						<ArticleForm
+							initialValues={{ article_title: article.title, article_content: article.content }}
+							onSubmit={handleUpdate}
+							submitLabel="更新"
+						/>
+					</div>
+					<aside className={styles.historyPanel} aria-label="メモの編集履歴">
+						<ArticleHistory articleId={article.id} token={token} />
+					</aside>
+				</div>
 			)}
 		</>
 	);
@@ -45,7 +54,7 @@ export default function EditArticle({ params }: { params: { id: string } }) {
 	const { selectedArticle } = useArticleEdit();
 
 	return (
-		<div>
+		<div className={styles.page}>
 			<h2>メモ編集</h2>
 			{!loginData?.token ? (
 				<p>メモを編集するには<Link href="/signin">ログイン</Link>してください。</p>

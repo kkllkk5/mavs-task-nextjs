@@ -1,0 +1,44 @@
+.section {
+	max-width: 640px;
+	margin: 16px 0;
+}
+
+.button {
+	padding: 8px 16px;
+	font: inherit;
+	cursor: pointer;
+}
+
+.heading {
+	margin: 16px 0 8px;
+}
+
+.list {
+	display: grid;
+	gap: 12px;
+	list-style: none;
+}
+
+.history {
+	padding: 12px;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	overflow-wrap: anywhere;
+}
+
+.history summary {
+	cursor: pointer;
+}
+
+.content {
+	margin-top: 12px;
+	white-space: pre-wrap;
+	line-height: 1.6;
+}
+
+.error {
+	padding: 12px;
+	color: #b00020;
+	background-color: #fff1f2;
+	border: 1px solid #b00020;
+}

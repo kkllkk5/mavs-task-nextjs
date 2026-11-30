@@ -1,0 +1,35 @@
+.page {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 24px 16px;
+}
+
+.editor {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	align-items: start;
+	gap: 32px;
+}
+
+.formPanel,
+.historyPanel {
+	min-width: 0;
+}
+
+.historyPanel {
+	padding-left: 24px;
+	border-left: 1px solid #ccc;
+}
+
+@media (max-width: 767px) {
+	.editor {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+
+	.historyPanel {
+		padding-left: 0;
+		border-left: none;
+		border-top: 1px solid #ccc;
+	}
+}

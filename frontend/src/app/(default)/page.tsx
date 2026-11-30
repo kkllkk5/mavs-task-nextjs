@@ -88,6 +88,7 @@ export default function Home() {
 							+新規作成
 						</button>
 					</div>
+					<p className={styles.note}>作成日時が新しい順に表示しています。</p>
 					{/* トークン変更時に一覧を作り直し、前のユーザーの表示状態を引き継がない。 */}
 					<ArticleList key={loginData.token} token={loginData.token} />
 				</section>

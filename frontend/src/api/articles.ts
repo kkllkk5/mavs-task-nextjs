@@ -53,3 +53,26 @@ export async function updateArticle(articleId: number, values: UpdateArticleRequ
 		errorMessage: "メモの更新に失敗しました。もう一度お試しください。",
 	});
 }
+
+export type ArticleHistory = {
+	id: string;
+	article_id: number;
+	title: string;
+	content: string;
+	edited_at: string;
+};
+
+export async function getArticleHistoryList(
+	articleId: number,
+	token: string,
+	signal?: AbortSignal,
+): Promise<ArticleHistory[]> {
+	const response = await apiRequest(`/articles/getArticleHistoryList/${articleId}`, {
+		method: "GET",
+		token,
+		signal,
+		cache: "no-store",
+		errorMessage: "編集履歴の取得に失敗しました。",
+	});
+	return response.json();
+}

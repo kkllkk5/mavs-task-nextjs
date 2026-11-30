@@ -1,4 +1,7 @@
 import db from '../../models/index.js';
+import { NotFoundException } from '../../error.exceptions.js';
+
+const ARTICLE_HISTORY_MAX_COUNT = 50;
 
 // 呼び出し側で対象メモの所有者を確認する。履歴保存とメモ更新には同じtransactionを渡す。
 class ArticleHistoryService {
@@ -12,12 +15,56 @@ class ArticleHistoryService {
    * @returns {Promise<import('sequelize').Model>} 追加した履歴
    */
   async createArticleHistory(article_id, title, content, edited_at, { transaction } = {}) {
-    return await db.ArticleHistories.create({
+    // 渡されたトランザクションがあれば、その中で追加・削除する。
+    if (transaction) {
+      return await this.#saveArticleHistory(article_id, title, content, edited_at, transaction);
+    }
+
+    // 単独呼び出しでは、ここでトランザクションを開始する。
+    return await db.sequelize.transaction(transaction => this.#saveArticleHistory(
+      article_id, title, content, edited_at, transaction,
+    ));
+  }
+
+  // ロック・履歴追加・古い履歴削除を、必ず同じトランザクション内で実行する。
+  async #saveArticleHistory(article_id, title, content, edited_at, transaction) {
+    // 対象メモをロックし、同じメモへの同時更新を防ぐ。
+    // ロックはトランザクション終了まで保持する。
+    const article = await db.Articles.findByPk(article_id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!article) {
+      throw new NotFoundException('メモが見つかりません。');
+    }
+
+    // 更新前の内容を保存する。
+    const history = await db.ArticleHistories.create({
       article_id,
       title,
       content,
       edited_at,
     }, { transaction });
+
+    await this.#deleteOldHistories(article_id, transaction);
+
+    return history;
+  }
+
+  // 対象メモの最新50件を残し、それ以前の履歴を削除する。
+  async #deleteOldHistories(article_id, transaction) {
+    await db.sequelize.query(`
+      DELETE FROM article_histories
+      WHERE id IN (
+        SELECT id FROM article_histories
+        WHERE article_id = :articleId
+        ORDER BY id DESC
+        OFFSET :maxCount
+      )
+    `, {
+      replacements: { articleId: article_id, maxCount: ARTICLE_HISTORY_MAX_COUNT },
+      transaction,
+    });
   }
 
   /**

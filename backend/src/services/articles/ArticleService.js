@@ -1,4 +1,7 @@
 import db from '../../models/index.js';
+import ArticleHistoryService from './ArticleHistoryService.js';
+
+const articleHistoryService = new ArticleHistoryService();
 
 // クラス
 class ArticleService {
@@ -27,17 +30,41 @@ class ArticleService {
    * @return 更新件数（存在しない、または他ユーザーのメモの場合は0）
    */
   async updateArticle(user_id, article_id, article_title, article_content) {
-    const [updatedCount] = await db.Articles.update({
+    // 履歴保存と本体更新を、同じトランザクションで実行する。
+    return await db.sequelize.transaction(transaction => this.#updateArticleWithHistory(
+      user_id, article_id, article_title, article_content, transaction,
+    ));
+  }
+
+  async #updateArticleWithHistory(user_id, article_id, article_title, article_content, transaction) {
+    // 所有者を確認して対象メモをロックする。
+    const article = await db.Articles.findOne({
+      where: { id: article_id, author_id: user_id },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!article) {
+      return 0;
+    }
+
+    // 内容が変わらない保存では、履歴や更新日時を増やさない。
+    if (article.title === article_title && article.content === article_content) {
+      return 1;
+    }
+
+    // 更新前の版を履歴に保存する。
+    await articleHistoryService.createArticleHistory(
+      article.id, article.title, article.content, article.updatedAt,
+      { transaction },
+    );
+
+    // 本体の更新に失敗した場合は、履歴の変更も取り消される。
+    await article.update({
       title: article_title,
       content: article_content,
-    }, {
-      where: {
-        id: article_id,
-        author_id: user_id,
-      },
-    });
+    }, { transaction });
 
-    return updatedCount;
+    return 1;
   }
 
   /**

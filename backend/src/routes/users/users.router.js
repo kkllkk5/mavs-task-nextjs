@@ -1,24 +1,34 @@
-import authService from '../../services/auth/AuthService.js';
+import UserService from '../../services/users/UserService.js';
+import { UniqueConstraintError } from 'sequelize';
+import { BadRequestException } from '../../error.exceptions.js';
 import express from 'express';
 
 const router = express.Router();
+const userService = new UserService();
 
 /**
- * ユーザー新規登録
+ * POST /users/createUser — ユーザー新規登録（認証不要）。
+ * JSON入力: { name, email, password }。
+ * 成功は201、入力不正は400、メールアドレス重複は409、その他のエラーは500。
  */
-router.get('/createUser', async (req, res, next) => {
+router.post('/createUser', async (req, res) => {
   try {
-    let res = {};
+    const { name, email, password } = req.body ?? {};
+    const user = await userService.createUser(name, email, password);
 
-    const body = {};
-    res.status(200).json(body);
+    return res.status(201).json({ id: user.id, name: user.name, email: user.email });
   } catch (error) {
-    console.error(error);
-    res.status(500).json(body);
+    if (error instanceof BadRequestException) {
+      return res.status(400).json({ error: error.message });
+    }
+    if (error instanceof UniqueConstraintError) {
+      return res.status(409).json({ error: 'このメールアドレスは登録済みです。' });
+    }
+
+    // DBエラーには登録情報が含まれ得るため、詳細をログやレスポンスへ出さない。
+    console.error('ユーザー登録に失敗しました。');
+    return res.status(500).json({ error: 'ユーザー登録に失敗しました。' });
   }
 });
-/**
- *
- */
 
 export default router;

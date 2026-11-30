@@ -1,11 +1,48 @@
 // import nanoid from 'nanoid';
 import db from '../../models/index.js';
 import AuthService from '../auth/AuthService.js';
+import { normalizeEmail } from '../../utils.js';
+import { validateUserName, validateEmail, validatePassword } from '../ValidationsService.js';
+import { BadRequestException } from '../../error.exceptions.js';
 
 const authService = new AuthService();
 
 // クラス
 class UserService {
+  /**
+   * ユーザー名・正規化済みメールアドレス・パスワードを検証してユーザーを新規登録する。
+   * @param {string} name 名前
+   * @param {string} email メールアドレス
+   * @param {string} password 平文のパスワード
+   * @returns {Promise<{id: number, name: string, email: string}>} パスワードを除いた登録情報
+   * @throws {Error} メールアドレスの重複など、DBへの登録に失敗した場合
+   * @throws {BadRequestException} 登録情報が不正な場合
+   */
+  async createUser(name, email, password) {
+    // バリデーションチェック
+    validateUserName(name);
+
+    if (typeof email !== 'string') {
+      throw new BadRequestException('メールアドレスは文字列で入力してください。');
+    }
+
+    const normalizedEmail = normalizeEmail(email);
+    validateEmail(normalizedEmail);
+    validatePassword(password);
+
+    const user = await db.Users.create({
+      name,
+      email: normalizedEmail,
+      password: authService.hashSha256(password),
+    });
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    };
+  }
+
   /**
    * ユーザー情報取得
    * @param ユーザーID

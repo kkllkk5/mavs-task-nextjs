@@ -1,6 +1,21 @@
+import { BadRequestException } from '../error.exceptions.js';
+import Sequelize from 'sequelize';
+
 // articles.idのSERIAL自動採番範囲に合わせる。
 const ARTICLE_ID_MIN = 1;
 const ARTICLE_ID_MAX = 2147483647;
+
+// users.nameのVARCHAR(255)に合わせる。
+const USER_NAME_MAX_LENGTH = 255;
+// SMTPのパス上限256オクテットから囲みの<>を除いた254を採用する。
+const EMAIL_MAX_LENGTH = 254;
+// 登録時のパスワードの文字数条件（ハッシュ化前）。
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MAX_LENGTH = 128;
+// 空白を除く表示可能なASCII文字（半角英数字・記号）のみ許可する。
+const PASSWORD_DISALLOWED_CHARACTERS = /[^\x21-\x7E]/;
+// 日本語、半角・全角英数字、_、-、ー、々、・、半角・全角スペースを許可する。
+const USER_NAME_DISALLOWED_CHARACTERS = /[^\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}A-Za-z0-9Ａ-Ｚａ-ｚ０-９_ー々・ \u3000-]/u;
 
 // 空文字判定
 export function isEmpty(value) {
@@ -41,6 +56,30 @@ export function isValidString(value) {
 }
 
 /**
+ * ユーザー名を検証し、不正な場合は理由を含む例外を投げる。
+ * 絵文字、タブ、改行や許可していない記号は拒否する。
+ * 入力値は変更せず、前後の空白も文字数に含める。
+ * 文字数はUnicodeコードポイント単位で数える。
+ * @param {unknown} value ユーザー名
+ * @returns {void}
+ * @throws {BadRequestException} ユーザー名が入力条件を満たさない場合
+ */
+export function validateUserName(value) {
+  if (typeof value !== 'string') {
+    throw new BadRequestException('ユーザー名は文字列で入力してください。');
+  }
+  if (!isValidString(value)) {
+    throw new BadRequestException('ユーザー名を入力してください。');
+  }
+  if ([...value].length > USER_NAME_MAX_LENGTH) {
+    throw new BadRequestException(`ユーザー名は${USER_NAME_MAX_LENGTH}文字以内で入力してください。`);
+  }
+  if (USER_NAME_DISALLOWED_CHARACTERS.test(value)) {
+    throw new BadRequestException('ユーザー名には、ひらがな・カタカナ・漢字・英数字・半角／全角スペース・記号（_ - ー 々 ・）を使用できます。');
+  }
+}
+
+/**
  * URLパラメーターのメモIDが有効な整数文字列か判定する。
  */
 export function isValidArticleId(value) {
@@ -52,4 +91,51 @@ export function isValidArticleId(value) {
   return Number.isInteger(articleId)
     && ARTICLE_ID_MIN <= articleId
     && articleId <= ARTICLE_ID_MAX;
+}
+
+/**
+ * 正規化済みメールアドレスの型・必須入力・長さ・形式を検証する。
+ * 正規化や重複確認、メールの到達性確認は行わない。
+ * @param {unknown} value メールアドレス
+ * @returns {void}
+ * @throws {BadRequestException} メールアドレスが入力条件を満たさない場合
+ */
+export function validateEmail(value) {
+  if (typeof value !== 'string') {
+    throw new BadRequestException('メールアドレスは文字列で入力してください。');
+  }
+  if (!isValidString(value)) {
+    throw new BadRequestException('メールアドレスを入力してください。');
+  }
+  if ([...value].length > EMAIL_MAX_LENGTH) {
+    throw new BadRequestException(`メールアドレスは${EMAIL_MAX_LENGTH}文字以内で入力してください。`);
+  }
+  // 既存のSequelizeが提供するメール形式チェックを利用する。
+  if (!Sequelize.Validator.isEmail(value)) {
+    throw new BadRequestException('有効なメールアドレスを入力してください。');
+  }
+}
+
+/**
+ * パスワードの型・必須入力・文字数・使用可能文字を検証する。
+ * 半角英数字・記号のみ許可し、空白は除去せず拒否する。
+ * 文字数はUnicodeコードポイント単位で数える。
+ * @param {unknown} value ハッシュ化前のパスワード
+ * @returns {void}
+ * @throws {BadRequestException} パスワードが入力条件を満たさない場合
+ */
+export function validatePassword(value) {
+  if (typeof value !== 'string') {
+    throw new BadRequestException('パスワードは文字列で入力してください。');
+  }
+  if (!isValidString(value)) {
+    throw new BadRequestException('パスワードを入力してください。');
+  }
+  const length = [...value].length;
+  if (length < PASSWORD_MIN_LENGTH || length > PASSWORD_MAX_LENGTH) {
+    throw new BadRequestException(`パスワードは${PASSWORD_MIN_LENGTH}〜${PASSWORD_MAX_LENGTH}文字で入力してください。`);
+  }
+  if (PASSWORD_DISALLOWED_CHARACTERS.test(value)) {
+    throw new BadRequestException('パスワードには空白を除く半角英数字・記号のみ使用できます。');
+  }
 }

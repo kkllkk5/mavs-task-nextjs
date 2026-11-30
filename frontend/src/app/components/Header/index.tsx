@@ -27,12 +27,22 @@ export default function Header() {
 				{loginData ? (
 					<button onClick={logout}>ログアウト</button>
 				) : (
-					<button
-						className={styles.header_button}
-						onClick={() => router.push("/signin")}
-					>
-						サインイン
-					</button>
+					<div className={styles.header_actions}>
+						<button
+							type="button"
+							className={styles.header_button}
+							onClick={() => router.push("/signin")}
+						>
+							サインイン
+						</button>
+						<button
+							type="button"
+							className={styles.header_button}
+							onClick={() => router.push("/signup")}
+						>
+							新規ユーザー登録
+						</button>
+					</div>
 				)}
 			</div>
 		</div>

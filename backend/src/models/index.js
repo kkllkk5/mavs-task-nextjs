@@ -4,6 +4,7 @@ import Sequelize from 'sequelize';
 import config from '../config/config.json' assert { type: 'json' };
 import Users from './users.js';
 import Articles from './articles.js';
+import ArticleHistories from './article_histories.js';
 const db = {};
 
 let sequelize;
@@ -15,6 +16,7 @@ if (config.use_env_variable) {
 
 db['Users'] = Users(sequelize, Sequelize.DataTypes);
 db['Articles'] = Articles(sequelize, Sequelize.DataTypes);
+db['ArticleHistories'] = ArticleHistories(sequelize, Sequelize.DataTypes);
 
 Object.keys(db).forEach((modelName) => {
   if (db[modelName].associate) {

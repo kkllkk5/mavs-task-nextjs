@@ -5,6 +5,11 @@
 .header_logo {
 	cursor: pointer;
 }
+.header_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
 .header_button {
 	background-color: transparent;
 	border: none;

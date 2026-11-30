@@ -1,11 +1,34 @@
 // import nanoid from 'nanoid';
 import db from '../../models/index.js';
 import AuthService from '../auth/AuthService.js';
+import { normalizeEmail } from '../../utils.js';
 
 const authService = new AuthService();
 
 // クラス
 class UserService {
+  /**
+   * ユーザー新規登録（入力値の検証は呼び出し側で行う）
+   * @param {string} name 名前
+   * @param {string} email メールアドレス
+   * @param {string} password 平文のパスワード
+   * @returns {Promise<{id: number, name: string, email: string}>} パスワードを除いた登録情報
+   * @throws {Error} メールアドレスの重複など、DBへの登録に失敗した場合
+   */
+  async createUser(name, email, password) {
+    const user = await db.Users.create({
+      name,
+      email: normalizeEmail(email),
+      password: authService.hashSha256(password),
+    });
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    };
+  }
+
   /**
    * ユーザー情報取得
    * @param ユーザーID

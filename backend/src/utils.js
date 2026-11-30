@@ -11,3 +11,14 @@ export function baseName(name) {
 
   return base;
 }
+
+/**
+ * 大小文字の違いによる重複登録やログイン時の不一致を防ぐため、
+ * メールアドレスの前後の空白を除去し、全体を小文字にする。
+ * 形式の検証は行わない。文字列であることは呼び出し側で確認する。
+ * @param {string} email メールアドレス
+ * @returns {string} 正規化したメールアドレス
+ */
+export function normalizeEmail(email) {
+  return email.trim().toLowerCase();
+}

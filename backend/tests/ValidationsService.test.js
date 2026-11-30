@@ -129,11 +129,16 @@ test('パスワードは8〜128文字を許可し、範囲外を拒否する', (
   }
 });
 
-test('パスワードの空白も文字数に含め、英数字や記号の組み合わせを強制しない', () => {
-  for (const value of [' abcdef ', 'abcdefgh', '12345678', '!@#$%^&*', 'あ'.repeat(8), '😀'.repeat(8)]) {
+test('パスワードに半角英数字・記号を許可し、文字種の組み合わせは強制しない', () => {
+  for (const value of ['abcdefgh', 'ABCDEFGH', '12345678', '!@#$%^&*']) {
     assert.doesNotThrow(() => validatePassword(value));
   }
-  assert.throws(() => validatePassword('😀'.repeat(7)), BadRequestException);
-  assert.doesNotThrow(() => validatePassword('😀'.repeat(128)));
-  assert.throws(() => validatePassword('😀'.repeat(129)), BadRequestException);
+  const printableAscii = Array.from({ length: 94 }, (_, index) => String.fromCharCode(0x21 + index)).join('');
+  assert.doesNotThrow(() => validatePassword(printableAscii));
+});
+
+test('パスワードの空白・日本語・全角文字・絵文字・制御文字を拒否する', () => {
+  for (const value of [' abcdefg', 'abcdefg ', 'abc defg', 'abcdefg　', 'あ'.repeat(8), 'ＡＢＣＤ１２３４', '😀'.repeat(8), 'abcdefgh\n', 'abcdefgh\r', 'abcdefgh\t', 'abcdefgh\u0000', 'abcdefgh\u007F']) {
+    assert.throws(() => validatePassword(value), { constructor: BadRequestException, message: 'パスワードには空白を除く半角英数字・記号のみ使用できます。' });
+  }
 });

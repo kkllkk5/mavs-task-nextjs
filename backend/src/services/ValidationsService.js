@@ -12,6 +12,8 @@ const EMAIL_MAX_LENGTH = 254;
 // 登録時のパスワードの文字数条件（ハッシュ化前）。
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 128;
+// 空白を除く表示可能なASCII文字（半角英数字・記号）のみ許可する。
+const PASSWORD_DISALLOWED_CHARACTERS = /[^\x21-\x7E]/;
 // 日本語、半角・全角英数字、_、-、ー、々、・、半角・全角スペースを許可する。
 const USER_NAME_DISALLOWED_CHARACTERS = /[^\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}A-Za-z0-9Ａ-Ｚａ-ｚ０-９_ー々・ \u3000-]/u;
 
@@ -115,8 +117,8 @@ export function validateEmail(value) {
 }
 
 /**
- * パスワードの型・必須入力・文字数を検証する。
- * 空白のみは拒否するが、前後の空白を含め入力値の変更は行わない。
+ * パスワードの型・必須入力・文字数・使用可能文字を検証する。
+ * 半角英数字・記号のみ許可し、空白は除去せず拒否する。
  * 文字数はUnicodeコードポイント単位で数える。
  * @param {unknown} value ハッシュ化前のパスワード
  * @returns {void}
@@ -132,5 +134,8 @@ export function validatePassword(value) {
   const length = [...value].length;
   if (length < PASSWORD_MIN_LENGTH || length > PASSWORD_MAX_LENGTH) {
     throw new BadRequestException(`パスワードは${PASSWORD_MIN_LENGTH}〜${PASSWORD_MAX_LENGTH}文字で入力してください。`);
+  }
+  if (PASSWORD_DISALLOWED_CHARACTERS.test(value)) {
+    throw new BadRequestException('パスワードには空白を除く半角英数字・記号のみ使用できます。');
   }
 }

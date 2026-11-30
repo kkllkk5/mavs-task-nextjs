@@ -19,6 +19,7 @@ class UserService {
    * @throws {BadRequestException} 登録情報が不正な場合
    */
   async createUser(name, email, password) {
+    // バリデーションチェック
     validateUserName(name);
 
     if (typeof email !== 'string') {

@@ -139,3 +139,21 @@ export function validatePassword(value) {
     throw new BadRequestException('パスワードには空白を除く半角英数字・記号のみ使用できます。');
   }
 }
+
+/** 履歴の入力を検証し、タイムゾーン付きISO 8601日時をDateに変換する。 */
+export function validateArticleHistory(title, content, edited_at) {
+  // 内容の必須条件を確認する。文字数の上限はルーターで検証する。
+  if (!isValidString(title) || !isValidString(content)) {
+    throw new BadRequestException('タイトルと本文を入力してください。');
+  }
+
+  // 実在する日時か検証し、タイムゾーン省略による解釈の違いを防ぐ。
+  if (typeof edited_at !== 'string'
+    || !Sequelize.Validator.isISO8601(edited_at, { strict: true, strictSeparator: true })
+    || !/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(edited_at)
+    || !Number.isFinite(new Date(edited_at).getTime())) {
+    throw new BadRequestException('編集日時はタイムゾーン付きの有効なISO 8601形式で入力してください。');
+  }
+
+  return new Date(edited_at);
+}

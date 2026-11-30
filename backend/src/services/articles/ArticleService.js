@@ -74,10 +74,13 @@ class ArticleService {
   /**
    * 記事情報取得
    * @param user_id
-   * @return ランダム値
+   * @param article_id メモID
+   * @return 所有するメモ。存在しない、または他ユーザーのメモの場合はnull。
    */
-  getArticle(user_id, article_id) {
-    return {};
+  async getArticle(user_id, article_id) {
+    return await db.Articles.findOne({
+      where: { id: article_id, author_id: user_id },
+    });
   }
 }
 

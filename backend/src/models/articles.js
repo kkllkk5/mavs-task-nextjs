@@ -13,7 +13,7 @@ const createModel = (sequelize, DataTypes) => {
   }
   articles.init(
     {
-      title: DataTypes.STRING,
+      title: DataTypes.STRING(255),
       content: DataTypes.STRING,
       author_id: DataTypes.STRING,
       created_at: DataTypes.DATE,

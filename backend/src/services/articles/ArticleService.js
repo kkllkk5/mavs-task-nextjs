@@ -50,6 +50,10 @@ class ArticleService {
       where: {
         author_id: user_id,
       },
+      order: [
+        ['created_at', 'DESC'],
+        ['id', 'DESC'],
+      ],
     });
   }
   /**
